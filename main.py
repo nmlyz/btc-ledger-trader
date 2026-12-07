@@ -40,10 +40,12 @@ HOLD = {"action": "hold"}
 
 
 def _after_fee(x):
+    """Amount left after the 30 bps fee, in the same integer units."""
     return (x * (BPS - FEE_BPS)) // BPS
 
 
 def _value(qty, price):
+    """Value in pBTC of qty (1e-12 units) at price (pBTC per whole unit)."""
     return (qty * price) // PBTC
 
 
@@ -56,6 +58,7 @@ class LedgerBot:
     BUY_PCT = 33
     COOLDOWN = 4
     WARMUP = 48
+    TOTAL_STEPS = 288
     NO_BUY_LAST = 10
     GUARANTEE_STEP = 200
     GUARANTEE_PCT = 20
@@ -173,7 +176,7 @@ class LedgerBot:
                 return {"action": "sell", "pct": 100}
             return HOLD
         # --- entry ---
-        if s["cool"] > 0 or self.step >= 288 - self.NO_BUY_LAST:
+        if s["cool"] > 0 or self.step >= self.TOTAL_STEPS - self.NO_BUY_LAST:
             return HOLD
         # Guarantee: no filled trade yet by step 200 -> buy 20% of the
         # asset with the best 48-candle return, so the entry always clears
